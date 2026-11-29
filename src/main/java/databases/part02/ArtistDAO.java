@@ -48,28 +48,20 @@ public class ArtistDAO {
          * to the database. You can't "hard code" the connection string, as that would
          * make tests run against your actual database, which may have unexpected data.
          */
-        try {
-            Connection connection = DriverManager.getConnection(connectionString);
-            PreparedStatement statement = connection
-                    .prepareStatement("SELECT ArtistId, Name FROM Artist ORDER BY Name ASC");
-            ResultSet resultSet = statement.executeQuery();
-
+        try (
+                Connection connection = DriverManager.getConnection(connectionString);
+                PreparedStatement statement = connection.prepareStatement(
+                        "SELECT ArtistId, Name FROM Artist ORDER BY Name ASC");
+                ResultSet resultSet = statement.executeQuery()) {
             while (resultSet.next()) {
-
-                long artistId = resultSet.getLong("ArtistId");
-
-                String name = resultSet.getString("Name");
-
-                Artist artist = new Artist(artistId, name);
-
-                artists.add(artist);
+                artists.add(new Artist(
+                        resultSet.getLong("ArtistId"),
+                        resultSet.getString("Name")));
             }
-
         } catch (SQLException e) {
-
             e.printStackTrace();
-
         }
+
         return artists;
     }
 
