@@ -1,5 +1,10 @@
 package databases.part02;
 
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -43,7 +48,28 @@ public class ArtistDAO {
          * to the database. You can't "hard code" the connection string, as that would
          * make tests run against your actual database, which may have unexpected data.
          */
+        try {
+            Connection connection = DriverManager.getConnection(connectionString);
+            PreparedStatement statement = connection
+                    .prepareStatement("SELECT ArtistId, Name FROM Artist ORDER BY Name ASC");
+            ResultSet resultSet = statement.executeQuery();
 
+            while (resultSet.next()) {
+
+                long artistId = resultSet.getLong("ArtistId");
+
+                String name = resultSet.getString("Name");
+
+                Artist artist = new Artist(artistId, name);
+
+                artists.add(artist);
+            }
+
+        } catch (SQLException e) {
+
+            e.printStackTrace();
+
+        }
         return artists;
     }
 
@@ -71,6 +97,23 @@ public class ArtistDAO {
          * to the database. You can't "hard code" the connection string, as that would
          * make tests run against your actual database, which may have unexpected data.
          */
+
+        try {
+            Connection connection = DriverManager.getConnection(connectionString);
+            PreparedStatement statement = connection
+                    .prepareStatement("SELECT ArtistId, Name FROM Artist WHERE ArtistId = ?");
+            statement.setLong(1, id);
+            ResultSet resultSet = statement.executeQuery();
+
+            if (resultSet.next()) {
+                long artistId = resultSet.getLong("ArtistId");
+                String name = resultSet.getString("Name");
+                return new Artist(artistId, name);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
         return null;
     }
 }

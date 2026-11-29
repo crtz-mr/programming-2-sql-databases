@@ -1,7 +1,12 @@
 package databases.part03;
 
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
-
 import databases.part02.Artist;
 
 /**
@@ -46,7 +51,29 @@ public class AlbumDAO {
          *
          * Make sure to sort the albums by AlbumId in ascending order (low to high).
          */
-        return null;
+        List<Album> albums = new ArrayList<>();
+
+        try (
+                Connection connection = DriverManager.getConnection(connectionString);
+                PreparedStatement statement = connection.prepareStatement(
+                        "SELECT AlbumId, Title, ArtistId FROM Album WHERE ArtistId = ? ORDER BY AlbumId ASC");) {
+            statement.setLong(1, artist.getId());
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    albums.add(new Album(
+                            resultSet.getLong("AlbumId"),
+                            resultSet.getString("Title"),
+                            resultSet.getLong("ArtistId")));
+                }
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return albums;
+
     }
 
     /**
@@ -67,6 +94,21 @@ public class AlbumDAO {
          *
          * Remember to use the `connectionString` instead of hard coding it ;)
          */
+
+        try (
+                Connection connection = DriverManager.getConnection(connectionString);
+                PreparedStatement statement = connection.prepareStatement(
+                        "INSERT INTO Album (Title, ArtistId) VALUES (?, ?)")) {
+
+            statement.setString(1, album.getTitle());
+            statement.setLong(2, album.getArtistId());
+
+            return statement.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
         return false;
     }
 
@@ -86,6 +128,22 @@ public class AlbumDAO {
          * Remember to use the `connectionString` instead of hard coding it, otherwise
          * your tests will be deleting albums from your actual database!
          */
+        try (
+                Connection connection = DriverManager.getConnection(connectionString);
+                PreparedStatement statement = connection.prepareStatement(
+                        "UPDATE Album " +
+                                "SET Title = ?, ArtistId = ? " +
+                                "WHERE AlbumId = ?")) {
+            statement.setString(1, album.getTitle());
+            statement.setLong(2, album.getArtistId());
+            statement.setLong(3, album.getId());
+
+            return statement.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
         return false;
     }
 
@@ -103,6 +161,18 @@ public class AlbumDAO {
          * Remember to use the `connectionString` instead of hard coding it, otherwise
          * your tetss will be deleting albums from your actual database!
          */
+        try (
+                Connection connection = DriverManager.getConnection(connectionString);
+                PreparedStatement statement = connection.prepareStatement(
+                        "DELETE FROM Album WHERE AlbumId = ?")) {
+            statement.setLong(1, album.getId());
+
+            return statement.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
         return false;
     }
 }
